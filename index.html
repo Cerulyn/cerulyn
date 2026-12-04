@@ -185,7 +185,8 @@
     const S = CERULYN.social, ic = CERULYN.icon;
     document.getElementById('social-btns').innerHTML = (S.x || S.telegram)
       ? (S.x ? `<a class="btn btn-ghost" href="${S.x}" target="_blank" rel="noopener">${ic('x')}Follow on X</a>` : '') +
-        (S.telegram ? `<a class="btn btn-ghost" href="${S.telegram}" target="_blank" rel="noopener">${ic('tg')}Join the Telegram</a>` : '')
+        (S.telegram ? `<a class="btn btn-ghost" href="${S.telegram}" target="_blank" rel="noopener">${ic('tg')}Join the Telegram</a>` : '') +
+        (S.github ? `<a class="btn btn-ghost" href="${S.github}" target="_blank" rel="noopener">${ic('gh')}View on GitHub</a>` : '')
       : `<a class="btn btn-ghost" href="token.html">${ic('layers')}About the CER token</a><a class="btn btn-ghost" href="#" data-open="contact">${ic('mail')}Contact the team</a>`;
   })();
 </script>

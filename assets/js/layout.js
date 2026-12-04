@@ -5,7 +5,8 @@ window.CERULYN = window.CERULYN || {
   // Social links. Leave empty to hide the button everywhere (e.g. x: 'https://x.com/cerulynai').
   social: {
     x: 'https://x.com/CerulynAi',
-    telegram: 'https://t.me/CerulynAi'
+    telegram: 'https://t.me/CerulynAi',
+    github: 'https://github.com/Cerulyn/cerulyn'
   },
   // Token. Paste the contract address from Pons after launch; until then the site shows "Coming soon".
   token: {
@@ -93,6 +94,7 @@ window.CERULYN = window.CERULYN || {
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path style="fill:currentColor;stroke:none" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path style="fill:currentColor;stroke:none" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path style="fill:currentColor;stroke:none" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></symbol>
 </defs>
 </svg>`;
@@ -143,11 +145,13 @@ ${sprite}
     <a href="token.html" class="nav-link${here === 'token.html' ? ' current' : ''}">Token</a>
     ${S.x ? `<a href="${S.x}" class="nav-x" target="_blank" rel="noopener" aria-label="Cerulyn on X" title="Follow Cerulyn on X">${ic('x')}</a>` : ''}
     ${S.telegram ? `<a href="${S.telegram}" class="nav-x" target="_blank" rel="noopener" aria-label="Cerulyn on Telegram" title="Join the Cerulyn Telegram">${ic('tg')}</a>` : ''}
+    ${S.github ? `<a href="${S.github}" class="nav-x" target="_blank" rel="noopener" aria-label="Cerulyn on GitHub" title="Cerulyn on GitHub">${ic('gh')}</a>` : ''}
     <a href="docs.html" class="btn btn-dark btn-sm">Explore API</a>
   </nav>
   <div class="nav-end">
     ${S.x ? `<a href="${S.x}" class="nav-x nav-x-m" target="_blank" rel="noopener" aria-label="Cerulyn on X">${ic('x')}</a>` : ''}
     ${S.telegram ? `<a href="${S.telegram}" class="nav-x nav-x-m" target="_blank" rel="noopener" aria-label="Cerulyn on Telegram">${ic('tg')}</a>` : ''}
+    ${S.github ? `<a href="${S.github}" class="nav-x nav-x-m" target="_blank" rel="noopener" aria-label="Cerulyn on GitHub">${ic('gh')}</a>` : ''}
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
@@ -177,7 +181,7 @@ ${sprite}
       <a href="index.html" class="logo light"><svg class="logo-mark" aria-hidden="true"><use href="#logo"/></svg><span>Cerulyn</span></a>
       <p>Private, verifiable infrastructure for artificial intelligence.</p>
       <a class="status-pill" href="docs.html#status">Network status</a>
-      ${S.x || S.telegram ? `<div class="foot-social">${S.x ? `<a href="${S.x}" target="_blank" rel="noopener" aria-label="Cerulyn on X">${ic('x')}</a>` : ''}${S.telegram ? `<a href="${S.telegram}" target="_blank" rel="noopener" aria-label="Cerulyn on Telegram">${ic('tg')}</a>` : ''}</div>` : ''}
+      ${S.x || S.telegram ? `<div class="foot-social">${S.x ? `<a href="${S.x}" target="_blank" rel="noopener" aria-label="Cerulyn on X">${ic('x')}</a>` : ''}${S.telegram ? `<a href="${S.telegram}" target="_blank" rel="noopener" aria-label="Cerulyn on Telegram">${ic('tg')}</a>` : ''}${S.github ? `<a href="${S.github}" target="_blank" rel="noopener" aria-label="Cerulyn on GitHub">${ic('gh')}</a>` : ''}</div>` : ''}
     </div>
     <div class="foot-cols">
       <div><h4>Products</h4><a href="docs.html#network">Network</a><a href="docs.html#models">Model Vault</a><a href="docs.html#quickstart">SDK</a><a href="chat.html">Whisper</a></div>

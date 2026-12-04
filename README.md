@@ -388,7 +388,7 @@ Open <http://localhost:8080>.
 Links and token details live in one place, `assets/js/layout.js`:
 
 ```js
-social: { x: 'https://x.com/CerulynAi', telegram: 'https://t.me/CerulynAi' },
+social: { x: 'https://x.com/CerulynAi', telegram: 'https://t.me/CerulynAi', github: 'https://github.com/Cerulyn/cerulyn' },
 token:  { ticker: 'CER', address: '', chain: 'Robinhood Chain' },
 ```
 
@@ -452,6 +452,7 @@ The team will never DM you first and will never ask for your seed phrase, privat
 | Website | [cerulyn.dev](https://www.cerulyn.dev) | Docs, token, blog |
 | X | [@CerulynAi](https://x.com/CerulynAi) | Announcements |
 | Telegram | [t.me/CerulynAi](https://t.me/CerulynAi) | Community and support |
+| GitHub | [Cerulyn/cerulyn](https://github.com/Cerulyn/cerulyn) | Docs, examples, website source |
 | Email | [hello@cerulyn.dev](mailto:hello@cerulyn.dev) | Partnerships and security |
 
 ---
