@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://www.cerulyn.dev">
-    <img src=".github/banner.jpg" alt="Cerulyn: private, verifiable intelligence" width="100%">
+    <img src="https://www.cerulyn.dev/assets/og.png" alt="Cerulyn: private, verifiable intelligence" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <img src=".github/logo.svg" alt="Cerulyn logo" width="72">
+  <img src="https://www.cerulyn.dev/assets/favicon.svg" alt="Cerulyn logo" width="72">
 </p>
 
 <h1 align="center">Cerulyn</h1>
@@ -437,6 +437,6 @@ CER is a community token. It is not a share, a security or a claim on Cerulyn's 
 
 <p align="center">
   <br>
-  <img src=".github/logo.svg" alt="" width="40"><br>
+  <img src="https://www.cerulyn.dev/assets/favicon.svg" alt="" width="40"><br>
   <sub><b>Private by design. Verifiable by default.</b></sub>
 </p>
