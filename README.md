@@ -376,7 +376,7 @@ This repository contains the documentation, whitepaper summary and examples for 
 ### Run locally
 
 ```bash
-git clone https://github.com/m48952407-design/cerulyn.git
+git clone https://github.com/Cerulyn/cerulyn.git
 cd cerulyn
 python -m http.server 8080
 ```

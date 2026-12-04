@@ -4,5 +4,5 @@ contact_links:
     url: https://t.me/CerulynAi
     about: Questions and discussion with the team and other builders.
   - name: Security report
-    url: https://github.com/m48952407-design/cerulyn/blob/main/SECURITY.md
+    url: https://github.com/Cerulyn/cerulyn/blob/main/SECURITY.md
     about: Please report vulnerabilities privately.
