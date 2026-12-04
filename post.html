@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerulyn Blog</title>
+<meta name="description" content="Private, verifiable AI. Models run inside secure enclaves and every answer comes with a proof anyone can check.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Cerulyn Blog">
+<meta property="og:description" content="Private, verifiable AI. Models run inside secure enclaves and every answer comes with a proof anyone can check.">
+<meta property="og:url" content="https://www.cerulyn.dev/post.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+  <header class="post-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="i"><use href="#i-chev"/></svg><a href="blog.html">Blog</a></nav>
+      <div class="meta" id="p-meta"></div>
+      <h1 id="p-title"></h1>
+      <div class="byline" id="p-by"></div>
+    </div>
+  </header>
+  <div class="post-cover" id="p-cover"></div>
+  <article class="post-body">
+    <div class="prose" id="p-body"></div>
+    <div class="share">Share
+      <button type="button" id="share-copy" aria-label="Copy link"><svg class="i"><use href="#i-link"/></svg></button>
+      <a id="share-x" target="_blank" rel="noopener" aria-label="Share on X"><svg class="i"><use href="#i-x"/></svg></a>
+      <a id="share-mail" aria-label="Share by email"><svg class="i"><use href="#i-mail"/></svg></a>
+    </div>
+  </article>
+  <section class="more">
+    <div class="container">
+      <h2>Keep reading</h2>
+      <div class="card-grid three" id="more"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  const slug = new URLSearchParams(location.search).get('slug');
+  const p = POSTS.find(x => x.slug === slug) || POSTS[0];
+  const $ = id => document.getElementById(id);
+  document.title = `${p.title} | Cerulyn`;
+  $('p-meta').innerHTML = `<b>${p.category}</b><i></i>${fmtDate(p.date)}`;
+  $('p-title').textContent = p.title;
+  $('p-by').innerHTML = `<span>${CERULYN.icon('users')}${p.author}</span><span>${CERULYN.icon('clock')}${p.read} min read</span>`;
+  $('p-cover').innerHTML = coverArt(p.art, p.seed);
+  $('p-body').innerHTML = p.body;
+  const url = location.href;
+  $('share-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); } catch {} toast('Link copied'); });
+  $('share-x').href = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
+  $('share-mail').href = `mailto:?subject=${encodeURIComponent(p.title)}&body=${encodeURIComponent(url)}`;
+  const more = POSTS.filter(x => x.slug !== p.slug).sort((a, b) => (b.category === p.category) - (a.category === p.category) || b.date.localeCompare(a.date)).slice(0, 3);
+  $('more').innerHTML = more.map(x => `
+    <a class="card" href="post.html?slug=${x.slug}">
+      <div class="card-art">${coverArt(x.art, x.seed)}</div>
+      <div class="meta"><b>${x.category}</b><i></i>${fmtDate(x.date)}</div>
+      <h3>${x.title}</h3><p>${x.excerpt}</p>
+    </a>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CER Token | Cerulyn</title>
+<meta name="description" content="CER is the community token of the Cerulyn network, launched on the Pons launchpad on Robinhood Chain.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="CER Token | Cerulyn">
+<meta property="og:description" content="CER is the community token of the Cerulyn network, launched on the Pons launchpad on Robinhood Chain.">
+<meta property="og:url" content="https://www.cerulyn.dev/token.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+<header class="page-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="i"><use href="#i-chev"/></svg>Token</nav>
+    <h1><span class="tk-ticker">CER</span> token</h1>
+    <p class="lead">CER is the community token of the Cerulyn network. It launches on the Pons launchpad on Robinhood Chain, with a fixed supply and an open Uniswap pool from the first block.</p>
+  </div>
+</header>
+
+<div class="container token">
+  <!-- Contract -->
+  <section class="tk-contract reveal" aria-labelledby="ca-t">
+    <div class="tk-mark"><svg aria-hidden="true"><use href="#logo"/></svg></div>
+    <div class="tk-ca">
+      <p class="eyebrow" id="ca-t">Official contract address</p>
+      <div class="tk-addr" id="tk-addr"></div>
+      <p class="tk-note" id="tk-note"></p>
+    </div>
+    <div class="tk-actions" id="tk-actions"></div>
+  </section>
+
+  <!-- Facts -->
+  <div class="perks tk-facts">
+    <div class="perk reveal"><svg class="i"><use href="#i-layers"/></svg><b>1,000,000,000</b><span>Total supply. Fixed at launch, no minting afterwards.</span></div>
+    <div class="perk reveal" style="--d:.06s"><svg class="i"><use href="#i-link"/></svg><b>Robinhood Chain</b><span>Deployed through the Pons launchpad.</span></div>
+    <div class="perk reveal" style="--d:.12s"><svg class="i"><use href="#i-activity"/></svg><b>CER / ETH</b><span>Trades against ETH in a Uniswap pool that opens at launch.</span></div>
+    <div class="perk reveal" style="--d:.18s"><svg class="i"><use href="#i-shield"/></svg><b>No presale</b><span>No private round and no early allocation. Everyone buys from the same pool.</span></div>
+  </div>
+
+  <div class="tk-cols">
+    <!-- Purpose -->
+    <section class="prose reveal">
+      <h2>Why CER exists</h2>
+      <p>Cerulyn is building infrastructure for private, verifiable AI. CER gives the people who care about that work a way to follow it and take part in it.</p>
+      <h3>Planned uses</h3>
+      <p>These are goals, not live features. We will announce each one on the <a href="blog.html">blog</a> before it ships.</p>
+      <ul>
+        <li><strong>Community votes</strong> on which open models are added to the Model Vault first.</li>
+        <li><strong>Early access</strong> to Whisper and the developer portal for holders.</li>
+        <li><strong>Operator staking</strong> once the open operator set is live.</li>
+      </ul>
+    </section>
+
+    <!-- How to buy -->
+    <section class="reveal" style="--d:.08s">
+      <h2 class="tk-h2">How to get CER</h2>
+      <ol class="tk-steps">
+        <li><b>Set up a wallet</b><span>Use a wallet that supports Robinhood Chain.</span></li>
+        <li><b>Add ETH</b><span>Bridge or buy ETH on Robinhood Chain to pay for the swap and gas.</span></li>
+        <li><b>Open CER on Pons</b><span>Use the button on this page so you land on the official pool.</span></li>
+        <li><b>Check the address</b><span>Before you confirm, make sure the contract matches the one above.</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- Safety -->
+  <div class="callout tk-warn reveal">
+    <svg class="i"><use href="#i-shield"/></svg>
+    <div><b>Watch out for fake tokens.</b> Anyone can create a token called CER. The only official address is the one on this page. The team will never message you first, never ask for your seed phrase and never run a presale.</div>
+  </div>
+
+  <!-- Disclaimer -->
+  <section class="tk-legal" aria-labelledby="risk-t">
+    <h2 id="risk-t">Risk disclosure</h2>
+    <p>CER is a community token. It is not a share, a security or a claim on Cerulyn's revenue, and holding it gives no right to profits. Nothing on this site is investment, financial or legal advice.</p>
+    <p>Token prices can move sharply and can go to zero. Only use money you can afford to lose. Smart contracts and launchpads can contain bugs. CER may be restricted in some countries, and you are responsible for following the law where you live.</p>
+    <p>Cerulyn is not affiliated with Robinhood or Pons. Questions: <a class="js-mail" href="#"></a>.</p>
+  </section>
+</div>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const T = CERULYN.token, ic = CERULYN.icon;
+  const pons = 'https://ponsfamily.com/launchpad';
+  const addr = document.getElementById('tk-addr'), note = document.getElementById('tk-note'), act = document.getElementById('tk-actions');
+  document.querySelectorAll('.tk-ticker').forEach(e => e.textContent = T.ticker);
+  const m = document.querySelector('.js-mail'); m.href = 'mailto:' + CERULYN.email; m.textContent = CERULYN.email;
+
+  if (T.address) {
+    addr.innerHTML = `<code id="ca">${T.address}</code><button class="copy" data-copy="#ca" aria-label="Copy contract address">${ic('copy')}Copy</button>`;
+    note.textContent = `${T.chain}. Always compare the full address before you buy.`;
+    act.innerHTML = `<a class="btn btn-dark" href="${pons}/${T.address}" target="_blank" rel="noopener">Buy ${T.ticker} on Pons ${ic('arrow')}</a>`;
+  } else {
+    addr.innerHTML = `<span class="tk-soon"><span class="dot"></span>Coming soon</span>`;
+    note.textContent = `The address will be published here the moment ${T.ticker} launches. Until then, any token claiming to be ${T.ticker} is not ours.`;
+    act.innerHTML = `<a class="btn btn-dark" href="#" data-open="contact">Get notified</a><a class="btn btn-light" href="${pons}" target="_blank" rel="noopener">About Pons ${ic('arrow')}</a>`;
+  }
+})();
+</script>
+</body>
+</html>

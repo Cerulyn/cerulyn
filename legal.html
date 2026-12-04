@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal | Cerulyn</title>
+<meta name="description" content="Private, verifiable AI. Models run inside secure enclaves and every answer comes with a proof anyone can check.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Legal | Cerulyn">
+<meta property="og:description" content="Private, verifiable AI. Models run inside secure enclaves and every answer comes with a proof anyone can check.">
+<meta property="og:url" content="https://www.cerulyn.dev/legal.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+<header class="page-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="i"><use href="#i-chev"/></svg>Legal</nav>
+    <h1 id="doc-title">Legal</h1>
+  </div>
+</header>
+<div class="container legal">
+  <nav class="legal-nav" aria-label="Legal documents">
+    <a href="legal.html?doc=terms" data-doc="terms">Terms of Use</a>
+    <a href="legal.html?doc=privacy" data-doc="privacy">Privacy Policy</a>
+    <a href="legal.html?doc=security" data-doc="security">Security</a>
+  </nav>
+  <article><p class="updated" id="updated"></p><div class="prose" id="doc"></div></article>
+</div>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  const E = CERULYN.email;
+  const DOCS = {
+    terms: { title: 'Terms of Use', date: 'October 1, 2026', html: `
+      <p>These terms govern your use of the Cerulyn website, API, SDKs and Whisper (together, the "Services"), operated by Cerulyn. By using the Services you agree to them.</p>
+      <h2>1. Your account</h2><p>You are responsible for keeping your API keys secret and for all activity under your account. Tell us at ${E} if you believe a key has been compromised.</p>
+      <h2>2. Acceptable use</h2><p>You may not use the Services to break the law, to attack the network or its operators, or to generate content that sexually exploits minors. We may suspend access that puts the network or other users at risk.</p>
+      <h2>3. Fees</h2><p>Paid usage is billed at the price shown to you before the request is made. Fees paid on chain are final.</p>
+      <h2>4. Your content</h2><p>You keep all rights to your inputs and outputs. We do not use them to train models.</p>
+      <h2>5. Disclaimers</h2><p>The Services are provided "as is". Features may change without notice. To the extent permitted by law, our liability is limited to the fees you paid in the three months before the claim.</p>
+      <h2>6. Changes</h2><p>We will post updates here and notify account holders by email at least 14 days before material changes take effect.</p>` },
+    privacy: { title: 'Privacy Policy', date: 'October 1, 2026', html: `
+      <p>Privacy is the reason Cerulyn exists, so we collect as little as we can. This policy explains what we do collect and why.</p>
+      <h2>Inference data</h2><p>Prompts and outputs sent to the TEE tier are encrypted to the enclave. Operators and Cerulyn staff cannot read them. Only hashes of outputs are written on chain.</p>
+      <h2>Account data</h2><p>If you create an account we store your email, organization and billing details. We use them to run the service and to contact you about your account.</p>
+      <h2>Website</h2><p>This website does not use advertising or tracking cookies. Forms you submit are used only to answer you.</p>
+      <h2>Your rights</h2><p>You can ask for a copy of your data or ask us to delete it at any time by writing to ${E}. We reply within 30 days.</p>` },
+    security: { title: 'Security', date: 'November 18, 2026', html: `
+      <p>We take the security of the network and our users seriously, and we welcome reports from researchers.</p>
+      <h2>Reporting a vulnerability</h2><p>Email ${E} with "Security" in the subject. Include steps to reproduce and, if possible, a proof of concept. Please give us 90 days to fix an issue before public disclosure.</p>
+      <h2>Bug bounty</h2><p>We are preparing a bug bounty program and will publish its scope and rewards here. Until then, we credit every researcher who reports a valid issue, with their permission.</p>
+      <h2>Audits</h2><p>The settlement contracts and the enclave runtime will be audited by independent firms before they hold user funds. Each report will be published on this page in full.</p>` }
+  };
+  const key = new URLSearchParams(location.search).get('doc');
+  const d = DOCS[key] || DOCS.terms;
+  document.title = `${d.title} | Cerulyn`;
+  document.getElementById('doc-title').textContent = d.title;
+  document.getElementById('updated').textContent = `Last updated ${d.date}`;
+  document.getElementById('doc').innerHTML = d.html;
+  document.querySelectorAll('.legal-nav a').forEach(a => a.classList.toggle('active', a.dataset.doc === (DOCS[key] ? key : 'terms')));
+</script>
+</body>
+</html>

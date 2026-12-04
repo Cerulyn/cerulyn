@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerulyn | Private, verifiable AI infrastructure</title>
+<meta name="description" content="Cerulyn runs AI inference inside trusted execution environments and proves every result on chain. Private by default, verifiable by anyone.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Cerulyn | Private, verifiable AI infrastructure">
+<meta property="og:description" content="Cerulyn runs AI inference inside trusted execution environments and proves every result on chain. Private by default, verifiable by anyone.">
+<meta property="og:url" content="https://www.cerulyn.dev/">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="home">
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg" data-speed="0.35"><canvas id="silk" class="silk-canvas"></canvas></div>
+  <div class="container hero-inner">
+    <div class="hero-copy" data-speed="0.16" data-fade>
+      <h1 class="lines"><span><span>Building Private</span></span><span><span>and Verifiable</span></span><span><span>Intelligence</span></span></h1>
+      <p class="hero-sub fade-up" style="--d:.45s">Cerulyn is a research lab and network for private, uncensored and self-owned AI. Models run inside secure hardware, and every answer comes with a proof.</p>
+      <div class="cta-row fade-up" style="--d:.6s">
+        <a href="#" class="btn btn-dark" data-open="access">Enter Portal</a>
+        <a href="chat.html" class="btn btn-light">Chat Privately</a>
+      </div>
+    </div>
+    <div class="globe-wrap" data-speed="0.07"><canvas id="globe" aria-label="Rotating globe showing network activity" role="img"></canvas></div>
+  </div>
+  <div class="hero-foot fade-up" style="--d:.9s">
+    <div class="container">
+      <p class="hero-note"><svg class="i"><use href="#i-shield"/></svg>Private by design. Verifiable by default.</p>    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats on-dark" id="network">
+  <div class="container">
+    <div class="stats-head reveal">
+      <div><p class="eyebrow">The network</p><h2>Redefining artificial intelligence through <span class="accent">privacy, freedom and open access.</span></h2></div>
+      <p>An open registry of verifiable models, served by independent operators who have to prove every result.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat reveal" style="--d:0s"><svg class="i"><use href="#i-code"/></svg><div class="stat-num"><span class="count" data-to="100">0</span>%</div><div class="stat-label">EVM compatible</div></div>
+      <div class="stat reveal" style="--d:.08s"><svg class="i"><use href="#i-layers"/></svg><div class="stat-num"><span class="count" data-to="1" data-suffix="B">0</span></div><div class="stat-label">CER total supply, fixed</div></div>
+      <div class="stat reveal" style="--d:.16s"><svg class="i"><use href="#i-lock"/></svg><div class="stat-num"><span class="count" data-to="0">0</span></div><div class="stat-label">Prompts stored or logged</div></div>
+      <div class="stat reveal" style="--d:.24s"><svg class="i"><use href="#i-shield"/></svg><div class="stat-num"><span class="count" data-to="2">0</span></div><div class="stat-label">Proof methods: TEE and zkML</div></div>
+    </div>
+    <p class="footnote">Protocol design figures. CER supply is set by the Pons launchpad on Robinhood Chain.</p>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="pinned" id="mission">
+  <div class="pinned-sticky">
+    <div class="orbit-field" aria-hidden="true">
+      <div class="ring ring-1"><i></i></div><div class="ring ring-2"><i></i></div><div class="ring ring-3"><i></i></div><div class="core"></div>
+    </div>
+    <div class="pinned-copy">
+      <p class="eyebrow">Run any AI workload with</p>
+      <h2 class="pinned-words">
+        <span class="w active">Verifiable <em>inference</em></span>
+        <span class="w">zkML-proven <em>outputs</em></span>
+        <span class="w">TEE-encrypted <em>models</em></span>
+        <span class="w">Sovereign <em>memory</em></span>
+      </h2>
+      <p class="pinned-sub">We believe the next generation of AI should be private by default and accountable by design. Cerulyn is the infrastructure for that.</p>
+      <div class="pinned-steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="container usecases" id="usecases">
+  <div class="uc-head reveal">
+    <p class="eyebrow">Ecosystem</p>
+    <h2>AI agents and applications</h2>
+    <p>Teams build on Cerulyn when the answer has to be private, correct and auditable at the same time.</p>
+    <a class="link" href="docs.html#quickstart">Start building <svg class="i"><use href="#i-arrow"/></svg></a>
+  </div>
+  <div class="uc-grid">
+    <article class="uc-card reveal" style="--d:0s"><div class="uc-ic"><svg class="i"><use href="#i-shield"/></svg></div><h3>DeFi risk agents</h3><p>Agents that rebalance liquidity using forecasts any LP can verify.</p></article>
+    <article class="uc-card reveal" style="--d:.08s"><div class="uc-ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>Private copilots</h3><p>Assistants whose memory is decrypted only inside an enclave, only for you.</p></article>
+    <article class="uc-card reveal" style="--d:.16s"><div class="uc-ic"><svg class="i"><use href="#i-link"/></svg></div><h3>On-chain oracles</h3><p>Model outputs delivered to smart contracts with the proof attached.</p></article>
+    <article class="uc-card reveal" style="--d:.24s"><div class="uc-ic"><svg class="i"><use href="#i-chip"/></svg></div><h3>Robotics autonomy</h3><p>Tamper-proof decision logs for machines that act in the physical world.</p></article>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products on-dark" id="products">
+  <div class="container products-inner">
+    <div class="products-head reveal">
+      <p class="eyebrow">Products</p>
+      <h2>Cerulyn Products</h2>
+      <p>One network for high-performance, verifiable computing, and the tools to build on it.</p>
+      <a href="chat.html" class="btn btn-cyan">Try Whisper <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div>
+      <a href="docs.html#network" class="product reveal" style="--d:0s"><svg class="pm"><use href="#pm-network"/></svg><div><h3>Cerulyn Network</h3><p>The network for full-stack, verifiable AI.</p></div><span class="p-go"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a href="docs.html#models" class="product reveal" style="--d:.06s"><svg class="pm"><use href="#pm-vault"/></svg><div><h3>Model Vault</h3><p>Signed AI models, identified by hash and served on chain.</p></div><span class="p-go"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a href="docs.html#quickstart" class="product reveal" style="--d:.12s"><svg class="pm"><use href="#pm-sdk"/></svg><div><h3>Cerulyn SDK</h3><p>Build verifiable agents, workflows and apps in Python or TypeScript.</p></div><span class="p-go"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a href="chat.html" class="product reveal" style="--d:.18s"><svg class="pm"><use href="#pm-whisper"/></svg><div><h3>Whisper</h3><p>Private chat. Your conversation never leaves the enclave.</p></div><span class="p-go"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="sec" id="research">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Research</p><h2>Research highlights</h2></div>
+      <p>Our work on AI memory, verifiable execution and open standards.</p>
+    </div>
+    <div class="card-grid" id="research-grid"></div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section class="sec news" id="news">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Blog</p><h2>What's new</h2></div>
+      <a href="blog.html" class="btn btn-dark btn-sm">See all posts <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="card-grid three" id="news-grid"></div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="community on-dark" id="community">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="container community-inner">
+    <div class="reveal">
+      <h2>Get our updates early</h2>
+      <p class="lead">One email a month. Research, releases and nothing else.</p>
+      <form class="subscribe js-form" data-kind="newsletter" novalidate>
+        <label><input type="email" name="email" placeholder="you@company.com" required aria-label="Email address"></label>
+        <button type="submit" class="btn btn-cyan btn-sm">Subscribe</button>
+        <div class="ok-msg"><svg class="i"><use href="#i-check"/></svg>You're subscribed. See you next month.</div>
+      </form>
+    </div>
+    <div class="reveal" style="--d:.1s">
+      <h2>Join the community</h2>
+      <p class="lead">Talk with the team and other builders.</p>
+      <div class="social" id="social-btns"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD WITH US -->
+<section class="container careers-band">
+  <div class="careers-card reveal">
+    <div>
+      <h2>Building something that has to be private and provable?</h2>
+      <p>Tell us what you are working on. We want to hear from teams building agents, oracles and private apps.</p>
+      <div class="cta-row">
+        <a href="docs.html" class="btn btn-dark">Read the docs</a>
+        <a href="#" class="btn btn-light" data-open="contact">Get in touch</a>
+      </div>
+    </div>
+    <p class="careers-note">Follow progress on the <a href="blog.html">blog</a>, or read about the <a href="token.html">CER token</a>.</p>
+  </div>
+</section>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/home.js"></script>
+<script>
+  (function () {
+    const S = CERULYN.social, ic = CERULYN.icon;
+    document.getElementById('social-btns').innerHTML = (S.x || S.telegram)
+      ? (S.x ? `<a class="btn btn-ghost" href="${S.x}" target="_blank" rel="noopener">${ic('x')}Follow on X</a>` : '') +
+        (S.telegram ? `<a class="btn btn-ghost" href="${S.telegram}" target="_blank" rel="noopener">${ic('tg')}Join the Telegram</a>` : '')
+      : `<a class="btn btn-ghost" href="token.html">${ic('layers')}About the CER token</a><a class="btn btn-ghost" href="#" data-open="contact">${ic('mail')}Contact the team</a>`;
+  })();
+</script>
+</body>
+</html>

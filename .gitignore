@@ -1,0 +1,7 @@
+# drafts, social assets and build output stay local
+brand/
+.claude/
+*.zip
+.vercel/
+.DS_Store
+Thumbs.db

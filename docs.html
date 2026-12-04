@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation | Cerulyn</title>
+<meta name="description" content="Run private, verifiable inference with the Cerulyn API and SDK.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Documentation | Cerulyn">
+<meta property="og:description" content="Run private, verifiable inference with the Cerulyn API and SDK.">
+<meta property="og:url" content="https://www.cerulyn.dev/docs.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+<header class="page-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="i"><use href="#i-chev"/></svg>Developers</nav>
+    <h1>Documentation</h1>
+    <p class="lead">Everything you need to run private inference, verify results and build agents on Cerulyn.</p>
+  </div>
+</header>
+
+<div class="container docs">
+  <aside class="docs-side" aria-label="Documentation">
+    <div class="docs-search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="doc-q" placeholder="Search docs" aria-label="Search documentation"></div>
+    <h5>Getting started</h5>
+    <a href="#overview">Overview</a><a href="#network">Cerulyn Network</a><a href="#quickstart">Quickstart</a><a href="#authentication">Authentication</a>
+    <h5>Guides</h5>
+    <a href="#inference">Run inference</a><a href="#verify">Verify a result</a><a href="#models">Model Vault</a>
+    <h5>Reference</h5>
+    <a href="#reference">API reference</a><a href="#errors">Errors and limits</a><a href="#status">Network status</a><a href="#changelog">Changelog</a>
+  </aside>
+
+  <article class="docs-main">
+    <section id="overview">
+      <p class="eyebrow">Getting started</p>
+      <h2>Overview</h2>
+      <div class="prose">
+        <p>Cerulyn is a network of operator nodes that run AI models inside trusted execution environments (TEEs). Every response is signed by the enclave that produced it, and smaller models also produce a zkML proof of the computation.</p>
+        <p>You interact with the network through a REST API or the official SDKs. Payment happens per request, either from your account balance or with an x402 payment header.</p>
+        <h3>Why it exists</h3>
+        <p>When you call a hosted model today, you trust the provider twice. You trust that they will not read or keep your prompt, and you trust that the answer came from the model they named. Neither is something you can check.</p>
+        <p>Cerulyn removes both kinds of trust. Prompts are decrypted only inside sealed hardware that the operator cannot inspect, and each answer carries evidence of exactly which model and code produced it. That evidence can be checked by you, by your users, or by a smart contract.</p>
+        <h3>What you get with every request</h3>
+        <ul>
+          <li><strong>Confidentiality.</strong> Your input is encrypted to the enclave. Operators, Cerulyn staff and cloud providers see only ciphertext.</li>
+          <li><strong>Integrity.</strong> The response is bound to a hashed model version and a measured node image. A swapped or modified model is detected.</li>
+          <li><strong>Auditability.</strong> A commitment to the job is anchored on chain, so the result can be re-checked months later using only its job ID.</li>
+        </ul>
+        <h3>How the pieces fit</h3>
+        <p>The sections below follow the path of a single request: how the network routes it, how you authenticate, how you call a model, and how anyone can verify the answer afterwards. If you want to try it first, jump to the <a href="#quickstart">Quickstart</a>.</p>
+      </div>
+      <div class="feature-grid">
+        <a class="feature" href="#network"><svg class="pm"><use href="#pm-network"/></svg><div><b>Network</b><span>How jobs are routed, proven and settled.</span></div></a>
+        <a class="feature" href="#models"><svg class="pm"><use href="#pm-vault"/></svg><div><b>Model Vault</b><span>Signed, versioned models you can call.</span></div></a>
+        <a class="feature" href="#quickstart"><svg class="pm"><use href="#pm-sdk"/></svg><div><b>SDK</b><span>Python and TypeScript clients.</span></div></a>
+        <a class="feature" href="chat.html"><svg class="pm"><use href="#pm-whisper"/></svg><div><b>Whisper</b><span>Private chat built on the API.</span></div></a>
+      </div>
+    </section>
+
+    <section id="network">
+      <h2>Cerulyn Network</h2>
+      <div class="prose">
+        <p>When you submit a job, the scheduler picks an operator that meets your requested security tier and has the model cached. The operator runs the job in its enclave and returns the output with a TEE quote.</p>
+        <h3>Security tiers</h3>
+        <p>Every request names a tier. The tier decides what evidence comes back with the answer, and therefore how much you have to trust the hardware.</p>
+      </div>
+      <table class="table">
+        <thead><tr><th>Tier</th><th>Evidence returned</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td><code>tee</code></td><td>Signed enclave quote binding the model hash, node image and output hash.</td><td>Chat, agents and anything latency sensitive.</td></tr>
+          <tr><td><code>zk</code></td><td>The enclave quote plus a zkML proof of the forward pass. Available for models under 50M parameters.</td><td>Oracles, risk models and results a contract will act on.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Lifecycle of a job</h3>
+        <ol>
+          <li><strong>Submit.</strong> Your client encrypts the request to the public key of an attested enclave and sends it to the gateway.</li>
+          <li><strong>Schedule.</strong> The scheduler picks an operator that supports the tier, has the model cached and has enough stake to cover a penalty.</li>
+          <li><strong>Execute.</strong> The enclave decrypts the request, runs the model and signs a quote over the model hash, node image and output hash.</li>
+          <li><strong>Prove.</strong> For the <code>zk</code> tier, a proof of the computation is generated. The output is returned first; the proof follows when it is ready.</li>
+          <li><strong>Anchor.</strong> Commitments for every job are batched and anchored on the Cerulyn chain every 30 seconds.</li>
+        </ol>
+        <h3>Operators and staking</h3>
+        <p>Operators are independent machines that pass hardware attestation and post a bond. If a node returns a result it cannot back with a valid quote or proof, part of its bond is slashed. Honest operators earn the fees for the jobs they run.</p>
+        <h3>Settlement chain</h3>
+        <p>The chain is EVM compatible, so contracts can check a result directly. A contract receives the output and the job ID, looks up the commitment, and acts only if it matches.</p>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <div class="prose">
+        <p>This takes about five minutes. You need Python 3.9 or newer, or Node.js 18 or newer, and an API key from the portal.</p>
+        <h3>1. Install the SDK</h3>
+      </div>
+      <div class="code" data-tabs>
+        <div class="code-bar"><div class="tabs" role="tablist"><button role="tab" aria-selected="true">Python</button><button role="tab" aria-selected="false">TypeScript</button></div><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+        <pre><code>pip install cerulyn</code></pre>
+        <pre hidden><code>npm install @cerulyn/sdk</code></pre>
+      </div>
+      <div class="prose">
+        <h3>2. Set your key</h3>
+        <p>Store the key in an environment variable so it never ends up in your code or your repository.</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">Shell</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code><span class="tk-k">export</span> CERULYN_KEY=<span class="tk-s">"crl_live_..."</span></code></pre></div>
+      <div class="prose">
+        <h3>3. Send your first private request</h3>
+      </div>
+      <div class="code" data-tabs>
+        <div class="code-bar"><div class="tabs" role="tablist"><button role="tab" aria-selected="true">Python</button><button role="tab" aria-selected="false">TypeScript</button></div><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code><span class="tk-k">import</span> os, cerulyn
+
+client = cerulyn.Client(api_key=os.environ[<span class="tk-s">"CERULYN_KEY"</span>])
+
+res = client.chat(
+    model=<span class="tk-s">"cerulyn/llama-3.1-8b-tee"</span>,
+    messages=[{<span class="tk-s">"role"</span>: <span class="tk-s">"user"</span>, <span class="tk-s">"content"</span>: <span class="tk-s">"Summarize this contract."</span>}],
+    tier=<span class="tk-s">"tee"</span>,
+)
+
+<span class="tk-k">print</span>(res.text)
+<span class="tk-k">print</span>(res.attestation.verify())  <span class="tk-c"># True</span></code></pre>
+<pre hidden><code><span class="tk-k">import</span> { Cerulyn } <span class="tk-k">from</span> <span class="tk-s">"@cerulyn/sdk"</span>;
+
+<span class="tk-k">const</span> client = <span class="tk-k">new</span> Cerulyn({ apiKey: process.env.CERULYN_KEY });
+
+<span class="tk-k">const</span> res = <span class="tk-k">await</span> client.chat({
+  model: <span class="tk-s">"cerulyn/llama-3.1-8b-tee"</span>,
+  messages: [{ role: <span class="tk-s">"user"</span>, content: <span class="tk-s">"Summarize this contract."</span> }],
+  tier: <span class="tk-s">"tee"</span>,
+});
+
+console.log(res.text);
+console.log(<span class="tk-k">await</span> res.attestation.verify()); <span class="tk-c">// true</span></code></pre>
+      </div>
+      <div class="prose">
+        <h3>4. Keep the job ID</h3>
+        <p>Every response has an <code>id</code> such as <code>job_7Qm2c9</code>. Save it next to the output in your database. With the ID alone, you or anyone else can verify the answer later, even if the original response is lost.</p>
+        <h3>Next steps</h3>
+        <ul>
+          <li>Read <a href="#inference">Run inference</a> for streaming, system prompts and embeddings.</li>
+          <li>Read <a href="#verify">Verify a result</a> to check answers in your own backend or in a contract.</li>
+          <li>Browse the <a href="#models">Model Vault</a> to pick a model for your use case.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="authentication">
+      <h2>Authentication</h2>
+      <div class="prose">
+        <p>Requests are authenticated with an API key sent as a bearer token. Keys start with <code>crl_live_</code> for mainnet and <code>crl_test_</code> for testnet.</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">HTTP header</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code>Authorization: Bearer crl_live_...</code></pre></div>
+      <div class="prose">
+        <h3>Key scopes</h3>
+        <p>Give each key only what it needs. A key that only verifies results cannot spend your balance.</p>
+      </div>
+      <table class="table">
+        <thead><tr><th>Scope</th><th>Allows</th></tr></thead>
+        <tbody>
+          <tr><td><code>inference</code></td><td>Call <code>/chat</code>, <code>/embed</code> and <code>/infer</code>, billed to your balance.</td></tr>
+          <tr><td><code>read</code></td><td>Read jobs, attestations and the model list. No spending.</td></tr>
+          <tr><td><code>memory</code></td><td>Create, read and delete stored memories.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Rotating and revoking keys</h3>
+        <p>Create a new key in the portal, deploy it, then revoke the old one. Revocation takes effect within a minute. If a key leaks, revoke it first and investigate afterwards; usage made with a revoked key is never billed.</p>
+        <h3>Paying without a key (x402)</h3>
+        <p>Agents and browser apps should not hold long-lived secrets. With x402, a request without credentials receives a <code>402</code> response and a price quote. The client signs a payment for that exact quote and retries. Spending is capped per request by design.</p>
+      </div>
+      <div class="callout"><svg class="i"><use href="#i-lock"/></svg><div>Keep keys on the server. For browser or agent use, prefer x402 payments, which need no long-lived secret. Keys are created in the portal. <a class="link" href="#" data-open="access" style="text-transform:none;letter-spacing:0;font-family:var(--font);font-size:15px">Request portal access</a></div></div>
+    </section>
+
+    <section id="inference">
+      <p class="eyebrow">Guides</p>
+      <h2>Run inference</h2>
+      <div class="prose"><p>The chat endpoint follows the familiar messages format. Add <code>tier</code> to choose the security level.</p></div>
+      <div class="code" data-tabs>
+        <div class="code-bar"><div class="tabs" role="tablist"><button role="tab" aria-selected="true">cURL</button><button role="tab" aria-selected="false">Response</button></div><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code>curl https://api.cerulyn.dev/v1/chat \
+  -H <span class="tk-s">"Authorization: Bearer $CERULYN_KEY"</span> \
+  -H <span class="tk-s">"Content-Type: application/json"</span> \
+  -d <span class="tk-s">'{
+    "model": "cerulyn/llama-3.1-8b-tee",
+    "tier": "tee",
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'</span></code></pre>
+<pre hidden><code>{
+  <span class="tk-s">"id"</span>: <span class="tk-s">"job_7Qm2c9"</span>,
+  <span class="tk-s">"text"</span>: <span class="tk-s">"Hello! How can I help?"</span>,
+  <span class="tk-s">"usage"</span>: { <span class="tk-s">"input_tokens"</span>: <span class="tk-n">9</span>, <span class="tk-s">"output_tokens"</span>: <span class="tk-n">7</span> },
+  <span class="tk-s">"attestation"</span>: {
+    <span class="tk-s">"enclave"</span>: <span class="tk-s">"sgx-tdx"</span>,
+    <span class="tk-s">"quote"</span>: <span class="tk-s">"0x04a1...e9"</span>,
+    <span class="tk-s">"output_hash"</span>: <span class="tk-s">"0x9c1f...27"</span>,
+    <span class="tk-s">"anchored_in_block"</span>: <span class="tk-n">4182207</span>
+  }
+}</code></pre>
+      </div>
+      <div class="prose">
+        <h3>Request parameters</h3>
+      </div>
+      <table class="table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>model</code></td><td>string</td><td>Required. A model ID from the Vault, optionally pinned with <code>@hash</code>.</td></tr>
+          <tr><td><code>messages</code></td><td>array</td><td>Required. Objects with <code>role</code> (<code>system</code>, <code>user</code> or <code>assistant</code>) and <code>content</code>.</td></tr>
+          <tr><td><code>tier</code></td><td>string</td><td><code>tee</code> (default) or <code>zk</code> where the model supports it.</td></tr>
+          <tr><td><code>max_tokens</code></td><td>integer</td><td>Upper limit on the length of the answer.</td></tr>
+          <tr><td><code>temperature</code></td><td>number</td><td>0 to 2. Lower values give more predictable answers.</td></tr>
+          <tr><td><code>stream</code></td><td>boolean</td><td>Send the answer as server-sent events while it is generated.</td></tr>
+          <tr><td><code>memory_id</code></td><td>string</td><td>Attach a stored memory. It is decrypted only inside the enclave.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Streaming</h3>
+        <p>With <code>stream</code> set to true, tokens arrive as they are produced. The attestation is sent in the final event, after the full output has been hashed, so always wait for the last event before you treat the answer as verified.</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">Python</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code><span class="tk-k">for</span> event <span class="tk-k">in</span> client.chat(model=<span class="tk-s">"cerulyn/llama-3.1-8b-tee"</span>, messages=msgs, stream=<span class="tk-k">True</span>):
+    <span class="tk-k">if</span> event.type == <span class="tk-s">"token"</span>:
+        <span class="tk-k">print</span>(event.text, end=<span class="tk-s">""</span>)
+    <span class="tk-k">elif</span> event.type == <span class="tk-s">"done"</span>:
+        <span class="tk-k">assert</span> event.attestation.verify()</code></pre></div>
+      <div class="prose">
+        <h3>Embeddings and other models</h3>
+        <p>Use <code>/embed</code> to turn text into vectors for search, and <code>/infer</code> for models that are not chat models, such as forecasting or classification. Both return the same attestation object, so verification works the same way.</p>
+        <h3>Tips</h3>
+        <ul>
+          <li>Pin a model hash in production. A pinned request never silently switches to a newer version.</li>
+          <li>Put stable instructions in a <code>system</code> message rather than repeating them in every user message.</li>
+          <li>Use the <code>zk</code> tier only where a contract or third party needs the proof; it adds latency.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="verify">
+      <h2>Verify a result</h2>
+      <div class="prose">
+        <p>Verification checks three things: the quote was signed by genuine hardware, the measured enclave runs the published node image, and the hash of the output matches the one in the quote.</p>
+        <p>The SDK does all three with <code>attestation.verify()</code>. Anyone can repeat the check later using only the job ID:</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">Python</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code>cerulyn.verify_job(<span class="tk-s">"job_7Qm2c9"</span>)  <span class="tk-c"># fetches the on-chain commitment and checks it</span></code></pre></div>
+      <div class="prose">
+        <h3>What each check proves</h3>
+      </div>
+      <table class="table">
+        <thead><tr><th>Check</th><th>Proves</th><th>Fails when</th></tr></thead>
+        <tbody>
+          <tr><td>Hardware signature</td><td>The quote came from a real, up-to-date enclave.</td><td>The quote is forged or the hardware has a revoked key.</td></tr>
+          <tr><td>Node measurement</td><td>The enclave ran the published, open-source node image.</td><td>The operator modified the software.</td></tr>
+          <tr><td>Output hash</td><td>The text you received is exactly what the enclave produced.</td><td>The answer was changed after it left the enclave.</td></tr>
+          <tr><td>Model hash</td><td>The answer came from the model version you asked for.</td><td>A different or modified model was used.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Verifying in a smart contract</h3>
+        <p>Contracts on the settlement chain can call the verifier directly. Pass the job ID and the output hash; the call returns true only if the commitment exists and matches.</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">Solidity</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code><span class="tk-k">interface</span> ICerulynVerifier {
+    <span class="tk-k">function</span> verify(<span class="tk-k">bytes32</span> jobId, <span class="tk-k">bytes32</span> outputHash) <span class="tk-k">external view returns</span> (<span class="tk-k">bool</span>);
+}
+
+<span class="tk-k">require</span>(verifier.verify(jobId, keccak256(output)), <span class="tk-s">"unverified result"</span>);</code></pre></div>
+      <div class="prose">
+        <h3>Verifying without the SDK</h3>
+        <p>The verification steps are documented and the reference verifier is open source, so you can implement the same checks in any language. You need the job record from <code>GET /jobs/{id}</code> and the published list of trusted node image measurements.</p>
+      </div>
+      <div class="callout"><svg class="i"><use href="#i-shield"/></svg><div>A failed verification is a signal, not a crash. Log it, do not show the answer to the user, and retry the request. Repeated failures from one operator are reported to the network automatically.</div></div>
+    </section>
+
+    <section id="models">
+      <h2>Model Vault</h2>
+      <div class="prose">
+        <p>Every model in the Vault is identified by a content hash and signed by its publisher. Pricing will be published before paid usage opens. Models planned for launch:</p>
+      </div>
+      <table class="table">
+        <thead><tr><th>Model</th><th>Context</th><th>Tiers</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr class="model-row"><td><code>cerulyn/llama-3.1-8b-tee</code></td><td>128k</td><td><span class="badge">tee</span></td><td>Fast chat and agents</td></tr>
+          <tr class="model-row"><td><code>cerulyn/qwen-2.5-72b-tee</code></td><td>128k</td><td><span class="badge">tee</span></td><td>Harder reasoning and long documents</td></tr>
+          <tr class="model-row"><td><code>cerulyn/mistral-small-tee</code></td><td>32k</td><td><span class="badge">tee</span></td><td>Low-cost general tasks</td></tr>
+          <tr class="model-row"><td><code>cerulyn/vol-forecast-v2</code></td><td>n/a</td><td><span class="badge">tee</span> <span class="badge zk">zk</span></td><td>Volatility forecasts for DeFi</td></tr>
+          <tr class="model-row"><td><code>cerulyn/embed-small</code></td><td>8k</td><td><span class="badge">tee</span> <span class="badge zk">zk</span></td><td>Search and retrieval</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Model IDs and versions</h3>
+        <p>A model ID has the form <code>publisher/name</code>. Each upload creates a new version with its own content hash. Calling <code>cerulyn/embed-small</code> uses the latest version; calling <code>cerulyn/embed-small@0x3b1e...</code> always uses that exact version.</p>
+        <h3>Choosing a model</h3>
+        <ul>
+          <li>Start with the smallest model that does the job well. Smaller models answer faster and cost less.</li>
+          <li>Pick a model with <code>zk</code> support if the result will be read by a contract.</li>
+          <li>Test with your own examples. Use <code>GET /models</code> to list everything available for your tier.</li>
+        </ul>
+        <h3>Publishing a model</h3>
+        <p>Publishers upload weights together with a manifest that lists the architecture, tokenizer and licence. The Vault computes the content hash, the publisher signs it, and the model becomes callable once operators have cached it. Weights can be stored encrypted so that only enclaves can load them.</p>
+      </div>
+    </section>
+
+    <section id="reference">
+      <p class="eyebrow">Reference</p>
+      <h2>API reference</h2>
+      <div class="prose"><p>Base URL: <code>https://api.cerulyn.dev/v1</code>. All requests and responses use JSON, and all timestamps are UTC in ISO 8601 format.</p></div>
+      <table class="table">
+        <thead><tr><th>Endpoint</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method post">POST</span><code>/chat</code></td><td>Run a chat completion inside a TEE.</td></tr>
+          <tr><td><span class="method post">POST</span><code>/embed</code></td><td>Create embeddings.</td></tr>
+          <tr><td><span class="method post">POST</span><code>/infer</code></td><td>Run a non-LLM model from the Vault.</td></tr>
+          <tr><td><span class="method">GET</span><code>/jobs/{id}</code></td><td>Fetch a job with its attestation and proof status.</td></tr>
+          <tr><td><span class="method">GET</span><code>/models</code></td><td>List models, filterable by tier.</td></tr>
+          <tr><td><span class="method">GET</span><code>/models/{id}</code></td><td>Show the versions, hashes and tiers of one model.</td></tr>
+          <tr><td><span class="method post">POST</span><code>/memory</code></td><td>Create an encrypted memory owned by the caller.</td></tr>
+          <tr><td><span class="method del">DELETE</span><code>/memory/{id}</code></td><td>Erase a stored memory permanently.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>The job object</h3>
+        <p>Returned by <code>GET /jobs/{id}</code>. The <code>proof</code> field is <code>pending</code> until a zk proof is ready, and <code>null</code> for the <code>tee</code> tier.</p>
+      </div>
+      <div class="code"><div class="code-bar"><span class="code-label">JSON</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code>{
+  <span class="tk-s">"id"</span>: <span class="tk-s">"job_7Qm2c9"</span>,
+  <span class="tk-s">"model"</span>: <span class="tk-s">"cerulyn/llama-3.1-8b-tee@0x51d0...4a"</span>,
+  <span class="tk-s">"tier"</span>: <span class="tk-s">"tee"</span>,
+  <span class="tk-s">"created_at"</span>: <span class="tk-s">"2026-11-18T09:14:03Z"</span>,
+  <span class="tk-s">"output_hash"</span>: <span class="tk-s">"0x9c1f...27"</span>,
+  <span class="tk-s">"attestation"</span>: { <span class="tk-s">"enclave"</span>: <span class="tk-s">"sgx-tdx"</span>, <span class="tk-s">"quote"</span>: <span class="tk-s">"0x04a1...e9"</span> },
+  <span class="tk-s">"proof"</span>: <span class="tk-k">null</span>,
+  <span class="tk-s">"anchored_in_block"</span>: <span class="tk-n">4182207</span>
+}</code></pre></div>
+      <div class="prose">
+        <h3>Pagination</h3>
+        <p>List endpoints return up to 50 items and a <code>next_cursor</code>. Pass it as <code>?cursor=</code> to fetch the next page. When <code>next_cursor</code> is null, you have reached the end.</p>
+        <h3>x402 payments</h3>
+        <p>For x402 payments, omit the Authorization header. The API responds with <code>402</code> and a quote in <code>X-Payment-Quote</code>. Retry with a signed <code>X-Payment</code> header. Quotes expire after 60 seconds.</p>
+        <h3>Idempotency</h3>
+        <p>Send an <code>Idempotency-Key</code> header with any POST request. If a network error makes you retry, the same key returns the original job instead of running and billing it twice.</p>
+      </div>
+    </section>
+
+    <section id="errors">
+      <h2>Errors and limits</h2>
+      <div class="prose"><p>Errors use standard HTTP status codes and always return a JSON body with a stable <code>code</code> you can match on, and a human-readable <code>message</code>.</p></div>
+      <div class="code"><div class="code-bar"><span class="code-label">JSON</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><code>{
+  <span class="tk-s">"error"</span>: {
+    <span class="tk-s">"code"</span>: <span class="tk-s">"tier_unavailable"</span>,
+    <span class="tk-s">"message"</span>: <span class="tk-s">"No operator is currently serving this model on the zk tier."</span>,
+    <span class="tk-s">"request_id"</span>: <span class="tk-s">"req_d81k2x"</span>
+  }
+}</code></pre></div>
+      <table class="table">
+        <thead><tr><th>Code</th><th>Meaning</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><code>400</code></td><td>Invalid request body.</td><td>Check field names and types. Do not retry unchanged.</td></tr>
+          <tr><td><code>401</code></td><td>Missing or invalid API key.</td><td>Check the key and its scope.</td></tr>
+          <tr><td><code>402</code></td><td>Payment required (x402 flow).</td><td>Sign the quote and retry.</td></tr>
+          <tr><td><code>404</code></td><td>Unknown model or job.</td><td>Check the ID and, for models, the pinned hash.</td></tr>
+          <tr><td><code>409</code></td><td>Idempotency key reused with a different body.</td><td>Use a new key for a new request.</td></tr>
+          <tr><td><code>429</code></td><td>Rate limit reached. Default: 600 requests per minute per key.</td><td>Wait for the time in <code>Retry-After</code>.</td></tr>
+          <tr><td><code>503</code></td><td>No operator available for the requested tier.</td><td>Retry with backoff, or fall back to the <code>tee</code> tier.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <h3>Rate limit headers</h3>
+        <p>Every response includes <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>. Read them to slow down before you hit the limit rather than after.</p>
+        <h3>Retrying safely</h3>
+        <p>Retry <code>429</code> and <code>503</code> with exponential backoff: wait about 1 second, then 2, then 4, adding a little random jitter, and stop after five attempts. Always send an <code>Idempotency-Key</code> so a retry can never be billed twice.</p>
+        <h3>Size limits</h3>
+        <ul>
+          <li>Request body: 4 MB.</li>
+          <li>Messages per request: 256.</li>
+          <li>Output length: limited by the model context and your <code>max_tokens</code>.</li>
+        </ul>
+        <p>Include the <code>request_id</code> when you contact support. It lets us find the request without ever seeing its content.</p>
+      </div>
+    </section>
+
+    <section id="status">
+      <h2>Network status</h2>
+      <div class="prose">
+        <p>Live uptime for each component will be shown here once the public network opens.</p>
+        <p>Each row tracks one part of the system. When something is degraded, this page will say which part, what is affected and when it was last updated.</p>
+      </div>
+      <div class="status-list" id="status-list"></div>
+      <div class="prose">
+        <h3>What each component does</h3>
+        <ul>
+          <li><strong>API gateway:</strong> receives requests, checks keys and payments, and routes jobs.</li>
+          <li><strong>Inference (TEE tier):</strong> the operator nodes that run models inside enclaves.</li>
+          <li><strong>Proof generation (zk tier):</strong> the workers that produce zkML proofs after a job completes.</li>
+          <li><strong>Settlement chain:</strong> records job commitments and handles payments and staking.</li>
+          <li><strong>Portal:</strong> the web dashboard for keys, usage and billing.</li>
+        </ul>
+        <h3>During an incident</h3>
+        <p>If the proof workers are slow, <code>tee</code> answers still return normally and proofs catch up afterwards. If no operator is available for a tier, the API returns <code>503</code> instead of quietly running your job somewhere weaker.</p>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <div class="prose">
+        <p>Changes to the API and SDKs. Breaking changes are announced at least 30 days in advance on the <a href="blog.html">blog</a>.</p>
+        <h3>v2.0.0 · November 18, 2026</h3>
+        <ul><li>Mainnet launch. Open operator set with staking.</li><li>New <code>network="mainnet"</code> option in both SDKs.</li><li>Job commitments are now anchored every 30 seconds.</li></ul>
+        <h3>v1.9.0 · November 4, 2026</h3>
+        <ul><li>x402 payments on all public models.</li><li>New <code>Idempotency-Key</code> header for POST requests.</li></ul>
+        <h3>v1.8.2 · October 14, 2026</h3>
+        <ul><li>Faster attestation verification in the TypeScript SDK.</li><li>Clearer error messages when a pinned model hash does not exist.</li></ul>
+      </div>
+    </section>
+  </article>
+
+  <nav class="docs-toc" aria-label="On this page"><p>On this page</p><div id="toc"></div></nav>
+</div>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/pages.js"></script>
+<script>
+  // status rows with 30-day uptime bars
+  const comps = ['API gateway', 'Inference (TEE tier)', 'Proof generation (zk tier)', 'Settlement chain', 'Portal'];
+  document.getElementById('status-list').innerHTML = comps.map(n => `
+    <div class="status-row"><div>${n}</div><div style="text-align:right;color:var(--muted);font-size:14px">Not live yet</div></div>`).join('');
+  // right-hand table of contents
+  document.getElementById('toc').innerHTML = [...document.querySelectorAll('.docs-main section')].map(s => `<a href="#${s.id}">${s.querySelector('h2').textContent}</a>`).join('');
+  initSpy('.docs-main section', '.docs-side a, #toc a');
+  // search filters sidebar
+  document.getElementById('doc-q').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.docs-side a').forEach(a => {
+      const sec = document.querySelector(a.getAttribute('href'));
+      a.style.display = !q || sec.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

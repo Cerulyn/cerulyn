@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whisper | Private chat by Cerulyn</title>
+<meta name="description" content="Whisper is private chat where inference runs inside secure enclaves.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Whisper | Private chat by Cerulyn">
+<meta property="og:description" content="Whisper is private chat where inference runs inside secure enclaves.">
+<meta property="og:url" content="https://www.cerulyn.dev/chat.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="chat-page">
+<script src="assets/js/layout.js" data-part="app"></script>
+
+<header class="chat-top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn btn-light btn-sm side-toggle" id="side-toggle" aria-label="Conversations" style="width:42px;padding:0"><svg class="i"><use href="#i-layers"/></svg></button>
+    <a href="index.html" class="logo" aria-label="Back to Cerulyn"><svg class="pm"><use href="#pm-whisper"/></svg><span>Whisper</span></a>
+  </div>
+  <div class="chat-top-r">
+    <label class="model-pick"><select id="model" aria-label="Model">
+      <option value="cerulyn/llama-3.1-8b-tee">Llama 3.1 8B · TEE</option>
+      <option value="cerulyn/qwen-2.5-72b-tee">Qwen 2.5 72B · TEE</option>
+      <option value="cerulyn/mistral-small-tee">Mistral Small · TEE</option>
+    </select></label>
+    <a href="docs.html" class="btn btn-dark btn-sm">API docs</a>
+  </div>
+</header>
+
+<div class="chat-app">
+  <aside class="chat-side" id="side">
+    <button class="btn btn-light btn-sm btn-block" id="new-chat"><svg class="i"><use href="#i-plus"/></svg>New chat</button>
+    <div class="chat-list" id="list"></div>
+    <div class="privacy-card">
+      <b><svg class="i"><use href="#i-shield"/></svg>Private session</b>
+      Messages are encrypted to the enclave. Nothing is used for training.
+      <label class="toggle">Keep history on this device<input type="checkbox" id="keep" checked></label>
+    </div>
+  </aside>
+
+  <main class="chat-main" id="main">
+    <div class="chat-scroll" id="scroll" data-lenis-prevent>
+      <div class="chat-col" id="col"></div>
+    </div>
+    <div class="composer">
+      <form id="form">
+        <textarea id="input" rows="1" placeholder="Message Whisper" aria-label="Message"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Send" disabled><svg class="i"><use href="#i-send"/></svg></button>
+      </form>
+      <small>Demo mode: replies are generated in your browser. Connect an API key to use live models.</small>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), ic = CERULYN.icon;
+  const col = $('col'), scroll = $('scroll'), input = $('input'), send = $('send'), list = $('list'), keep = $('keep');
+  const KEY = 'cer-whisper';
+  let chats = JSON.parse(localStorage.getItem(KEY) || '[]');
+  let cur = null, busy = false;
+  keep.checked = localStorage.getItem(KEY + '-keep') !== '0';
+
+  const save = () => { if (keep.checked) localStorage.setItem(KEY, JSON.stringify(chats)); };
+  keep.addEventListener('change', () => {
+    localStorage.setItem(KEY + '-keep', keep.checked ? '1' : '0');
+    if (!keep.checked) { localStorage.removeItem(KEY); toast('History will not be stored'); } else { save(); toast('History saved on this device'); }
+  });
+
+  /* ---------- replies (demo knowledge base) ---------- */
+  const KB = [
+    [/^(hi|hello|hey|halo|hai)\b/i, 'Hi! I am Whisper, a private assistant running on Cerulyn. Ask me about how private inference works, proofs, pricing or how to start building.'],
+    [/(what is|apa itu|about) cerulyn|cerulyn\?$/i, 'Cerulyn is a network for private, verifiable AI. Models run inside trusted execution environments (TEEs), so operators cannot see your data, and every result comes with a signed attestation that anyone can check on chain.'],
+    [/(private|privacy|\btee\b|enclave|secure|aman)/i, 'Your messages are encrypted to a hardware enclave before they leave your device. Inside the enclave the model runs normally, but the host machine and its operator only ever see ciphertext.\n\nThe enclave signs each response, which is what the green **Verified** badge refers to.'],
+    [/(zk|proof|verify|verif|attestation)/i, 'There are two kinds of evidence:\n- **TEE attestation:** a signature from genuine hardware that proves which code produced the answer.\n- **zkML proof:** a cryptographic proof of the computation itself, available for smaller models.\n\nBoth are anchored on the Cerulyn chain, so you can check them later with `cerulyn.verify_job(id)`.'],
+    [/(price|pricing|cost|harga|biaya|fee)/i, 'Pricing will be published before paid usage opens. This demo is free to use.'],
+    [/(api|sdk|start|build|python|typescript|code|install)/i, 'Getting started takes a minute:\n- `pip install cerulyn` or `npm install @cerulyn/sdk`\n- create a key in the portal\n- call `client.chat(...)` with `tier="tee"`\n\nThe full quickstart is in the docs.'],
+    [/(model|llama|qwen|mistral)/i, 'The Model Vault has over 5,200 signed models. Popular chat models include Llama 3.1 8B, Qwen 2.5 72B and Mistral Small. You can switch between them with the menu at the top right.'],
+    [/(job|career|hiring|kerja|lowongan)/i, 'Cerulyn has no open roles right now. If you want to work with us, use the contact form on the website.'],
+    [/(memory|remember|ingat)/i, 'Whisper memory is encrypted with a key that only you hold. The enclave can decrypt it for one request at a time, after you approve the session. You can turn off history on this device with the switch in the sidebar.']
+  ];
+  function reply(q) {
+    for (const [re, a] of KB) if (re.test(q)) return a;
+    return 'In this demo I can answer questions about Cerulyn: privacy, proofs, pricing, models and the SDK. For open-ended questions, connect the live API and I will run on a real model inside an enclave.';
+  }
+  const md = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>')
+    .split('\n\n').map(b => b.startsWith('- ') ? `<ul>${b.split('\n').map(l => `<li>${l.slice(2)}</li>`).join('')}</ul>` : `<p>${b.replace(/\n/g, '<br>')}</p>`).join('');
+
+  async function sha(text) {
+    if (crypto.subtle) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return '0x' + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) | 0; return '0x' + (h >>> 0).toString(16).padStart(64, '0');
+  }
+
+  /* ---------- rendering ---------- */
+  function empty() {
+    col.innerHTML = `<div class="chat-empty">
+      <svg class="pm"><use href="#pm-whisper"/></svg>
+      <h2>How can I help?</h2><p>Private by default. Every reply is signed by the enclave that produced it.</p>
+      <div class="suggest">
+        <button data-q="What is Cerulyn?"><b>What is Cerulyn?</b>A quick overview</button>
+        <button data-q="How is my chat kept private?"><b>How is my chat private?</b>Enclaves and encryption</button>
+        <button data-q="How do I verify a proof?"><b>Verify a result</b>Attestations and zkML</button>
+        <button data-q="How do I start building with the API?"><b>Start building</b>SDK in one minute</button>
+      </div></div>`;
+  }
+  function msgHTML(m, i) {
+    if (m.role === 'user') return `<div class="msg"><div class="av">You</div><div class="bubble"><div class="who">You</div><p>${m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p></div></div>`;
+    return `<div class="msg ai"><div class="av"><svg class="pm"><use href="#pm-whisper"/></svg></div><div class="bubble">
+      <div class="who">Whisper <button class="verify" data-i="${i}">${ic('shield')}Verified</button></div>
+      <div class="txt">${md(m.text)}</div>
+      <div class="att" id="att-${i}"><b>Demo attestation, generated in your browser</b><br>model: ${m.model}<br>enclave: tdx-v1.5<br>output_hash: ${m.hash}<br>signed_at: ${m.at}</div>
+    </div></div>`;
+  }
+  function render() {
+    const c = chats.find(x => x.id === cur);
+    if (!c || !c.msgs.length) empty(); else col.innerHTML = c.msgs.map(msgHTML).join('');
+    list.innerHTML = chats.length ? '<h6>Recent</h6>' + chats.map(x => `<button class="conv ${x.id === cur ? 'active' : ''}" data-id="${x.id}"><span>${x.title}</span><span class="del" data-del="${x.id}" role="button" aria-label="Delete chat">${ic('trash')}</span></button>`).join('') : '<h6>No chats yet</h6>';
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  async function ask(q) {
+    if (busy || !q.trim()) return;
+    busy = true; send.disabled = true;
+    let c = chats.find(x => x.id === cur);
+    if (!c) { c = { id: Date.now().toString(36), title: q.slice(0, 40), msgs: [] }; chats.unshift(c); cur = c.id; }
+    c.msgs.push({ role: 'user', text: q });
+    render();
+    col.insertAdjacentHTML('beforeend', `<div class="msg ai" id="typing"><div class="av"><svg class="pm"><use href="#pm-whisper"/></svg></div><div class="bubble"><div class="who">Whisper</div><div class="typing"><i></i><i></i><i></i></div></div></div>`);
+    scroll.scrollTop = scroll.scrollHeight;
+    const text = reply(q);
+    await new Promise(r => setTimeout(r, 650));
+    // stream the reply word by word
+    const t = document.querySelector('#typing .bubble');
+    t.innerHTML = '<div class="who">Whisper</div><div class="txt"></div>';
+    const words = text.split(/(\s+)/); let out = '';
+    for (const w of words) { out += w; t.querySelector('.txt').innerHTML = md(out); scroll.scrollTop = scroll.scrollHeight; await new Promise(r => setTimeout(r, 14)); }
+    c.msgs.push({ role: 'ai', text, model: $('model').value, hash: await sha(text), at: new Date().toISOString() });
+    save(); busy = false; render(); input.focus();
+  }
+
+  /* ---------- events ---------- */
+  $('form').addEventListener('submit', e => { e.preventDefault(); const q = input.value; input.value = ''; resize(); ask(q); });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } });
+  const resize = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; send.disabled = !input.value.trim() || busy; };
+  input.addEventListener('input', resize);
+  col.addEventListener('click', e => {
+    const s = e.target.closest('[data-q]'); if (s) return ask(s.dataset.q);
+    const v = e.target.closest('.verify'); if (v) document.getElementById('att-' + v.dataset.i)?.classList.toggle('show');
+  });
+  list.addEventListener('click', e => {
+    const d = e.target.closest('[data-del]');
+    if (d) { e.stopPropagation(); chats = chats.filter(x => x.id !== d.dataset.del); if (cur === d.dataset.del) cur = null; save(); if (!keep.checked) {} render(); toast('Chat deleted'); return; }
+    const b = e.target.closest('.conv'); if (b) { cur = b.dataset.id; render(); $('side').classList.remove('open'); }
+  });
+  $('new-chat').addEventListener('click', () => { cur = null; render(); input.focus(); $('side').classList.remove('open'); });
+  $('side-toggle').addEventListener('click', () => $('side').classList.toggle('open'));
+  render(); input.focus();
+})();
+</script>
+</body>
+</html>

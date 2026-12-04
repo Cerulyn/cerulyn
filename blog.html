@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog | Cerulyn</title>
+<meta name="description" content="Research, engineering notes and announcements from the Cerulyn team.">
+<meta name="theme-color" content="#0e4b5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cerulyn">
+<meta property="og:title" content="Blog | Cerulyn">
+<meta property="og:description" content="Research, engineering notes and announcements from the Cerulyn team.">
+<meta property="og:url" content="https://www.cerulyn.dev/blog.html">
+<meta property="og:image" content="https://www.cerulyn.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@CerulynAi">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<script src="assets/js/layout.js" data-part="header"></script>
+
+<main id="main">
+<header class="page-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="i"><use href="#i-chev"/></svg>Blog</nav>
+    <h1>Blog</h1>
+    <p class="lead">Research, engineering notes and announcements from the team building Cerulyn.</p>
+  </div>
+</header>
+
+<div class="container blog-wrap">
+  <a class="featured card" id="featured"></a>
+  <div class="chips" role="group" aria-label="Filter by category" id="chips"></div>
+  <div class="card-grid three" id="posts"></div>
+  <p class="empty" id="empty" hidden>No posts in this category yet.</p>
+</div>
+</main>
+
+<script src="assets/js/layout.js" data-part="footer"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+  const [top, ...rest] = posts;
+  const f = document.getElementById('featured');
+  f.href = `post.html?slug=${top.slug}`;
+  f.innerHTML = `<div class="card-art">${coverArt(top.art, top.seed)}</div>
+    <div><div class="meta"><b>${top.category}</b><i></i>${fmtDate(top.date)}<i></i>${top.read} min read</div>
+    <h2>${top.title}</h2><p>${top.excerpt}</p><span class="link">Read article ${CERULYN.icon('arrow')}</span></div>`;
+
+  const cats = ['All', ...new Set(rest.map(p => p.category))];
+  const chips = document.getElementById('chips');
+  chips.innerHTML = cats.map((c, i) => `<button class="chip" aria-pressed="${i === 0}" data-cat="${c}">${c}</button>`).join('');
+  const grid = document.getElementById('posts');
+  function render(cat) {
+    const list = rest.filter(p => cat === 'All' || p.category === cat);
+    grid.innerHTML = list.map((p, i) => `
+      <a class="card reveal" style="--d:${(i % 3) * .08}s" href="post.html?slug=${p.slug}">
+        <div class="card-art">${coverArt(p.art, p.seed)}</div>
+        <div class="meta"><b>${p.category}</b><i></i>${fmtDate(p.date)}<i></i>${p.read} min</div>
+        <h3>${p.title}</h3><p>${p.excerpt}</p>
+      </a>`).join('');
+    document.getElementById('empty').hidden = list.length > 0;
+    observeReveal(grid);
+  }
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    render(b.dataset.cat);
+  });
+  render('All');
+})();
+</script>
+</body>
+</html>
