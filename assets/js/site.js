@@ -48,8 +48,8 @@
   /* ---------- Announcement bar ---------- */
   const ann = $('#announce');
   if (ann) {
-    if (localStorage.getItem('cer-announce') === 'mainnet-launch') ann.remove();
-    else $('.announce-x', ann).addEventListener('click', () => { localStorage.setItem('cer-announce', 'mainnet-launch'); ann.classList.add('gone'); setTimeout(() => ann.remove(), 400); });
+    if (localStorage.getItem('cer-announce') === 'dismissed') ann.remove();
+    else $('.announce-x', ann).addEventListener('click', () => { localStorage.setItem('cer-announce', 'dismissed'); ann.classList.add('gone'); setTimeout(() => ann.remove(), 400); });
   }
 
   /* ---------- Nav ---------- */

@@ -164,7 +164,7 @@ console.log(<span class="tk-k">await</span> res.attestation.verify()); <span cla
     <section id="authentication">
       <h2>Authentication</h2>
       <div class="prose">
-        <p>Requests are authenticated with an API key sent as a bearer token. Keys start with <code>crl_live_</code> for mainnet and <code>crl_test_</code> for testnet.</p>
+        <p>Requests are authenticated with an API key sent as a bearer token. Keys start with <code>crl_live_</code> for the live network and <code>crl_test_</code> for the test network.</p>
       </div>
       <div class="code"><div class="code-bar"><span class="code-label">HTTP header</span><button class="copy" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button></div>
 <pre><code>Authorization: Bearer crl_live_...</code></pre></div>
@@ -423,8 +423,6 @@ console.log(<span class="tk-k">await</span> res.attestation.verify()); <span cla
       <h2>Changelog</h2>
       <div class="prose">
         <p>Changes to the API and SDKs. Breaking changes are announced at least 30 days in advance on the <a href="blog.html">blog</a>.</p>
-        <h3>v2.0.0 · November 18, 2026</h3>
-        <ul><li>Mainnet launch. Open operator set with staking.</li><li>New <code>network="mainnet"</code> option in both SDKs.</li><li>Job commitments are now anchored every 30 seconds.</li></ul>
         <h3>v1.9.0 · November 4, 2026</h3>
         <ul><li>x402 payments on all public models.</li><li>New <code>Idempotency-Key</code> header for POST requests.</li></ul>
         <h3>v1.8.2 · October 14, 2026</h3>

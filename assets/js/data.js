@@ -2,54 +2,6 @@
 
 window.POSTS = [
   {
-    slug: 'mainnet-launch',
-    title: 'Cerulyn Mainnet is live',
-    category: 'Announcements',
-    date: '2026-11-18',
-    read: 3,
-    author: 'Cerulyn Team',
-    art: 'rings', seed: 11,
-    excerpt: 'Verifiable inference is now open to every developer, with a signed attestation on every response.',
-    body: `
-<p>Today we are opening Cerulyn Mainnet. Any developer can now run inference inside trusted execution environments and receive a signed attestation with every response, without joining a waitlist.</p>
-<p>This post covers what is live, how a request actually moves through the network, and, just as important, what is not finished yet.</p>
-
-<h2>What you can do today</h2>
-<ul>
-  <li>Call chat, embedding and classic ML models through one API or the Python and TypeScript SDKs.</li>
-  <li>Get a TEE quote back with every response, binding the output to a specific model hash and node image.</li>
-  <li>Ask for a zkML proof on models that are small enough to prove.</li>
-  <li>Look up any past job by its ID and check it again, from your own code or from a contract.</li>
-</ul>
-
-<h2>How a request moves through the network</h2>
-<p>When you send a request, the SDK encrypts it to the public key of an enclave that has already passed attestation. The gateway never sees the plaintext. It only sees which model you asked for, which tier, and how you are paying.</p>
-<p>The scheduler then picks an operator. It looks for three things: the operator supports your tier, it already has the model cached, and it has enough stake to cover a penalty if it misbehaves. Picking a node with the model already loaded matters more than you might think. Loading a large model into enclave memory can take longer than the request itself.</p>
-<p>Inside the enclave, the request is decrypted, the model runs, and the enclave signs a quote over the hash of the model, the hash of the node software and the hash of the output. That quote goes back to you with the answer.</p>
-<p>Every 30 seconds, commitments for all finished jobs are batched and anchored on the settlement chain. That last step is what lets someone who was never part of the conversation check the result later.</p>
-
-<h2>Operators and staking</h2>
-<p>The operator set is open to anyone who passes hardware attestation. Operators stake a bond, and a node that returns a result it cannot prove loses part of it.</p>
-<p>We spent a long time on this rule. The obvious design is to punish nodes for being slow or offline, but that mostly punishes bad luck and home internet connections. We chose to punish only the thing that actually breaks the promise: returning an answer without valid evidence. A node that goes offline simply stops getting jobs.</p>
-
-<h2>What is not finished</h2>
-<p>We would rather say this plainly than have you discover it.</p>
-<ul>
-  <li><strong>zkML is limited to small models.</strong> Proving the forward pass of a large language model is still far too slow and expensive. For now, the <code>zk</code> tier covers models under 50M parameters. Larger models get a TEE quote only.</li>
-  <li><strong>TEEs are not magic.</strong> An enclave protects you from the operator, not from every possible hardware flaw. We track published attacks and revoke affected hardware, but you should understand the trust you are placing in the chip vendor.</li>
-  <li><strong>The portal is in staged rollout.</strong> If you requested access and have not heard back, you are in the queue, not forgotten.</li>
-</ul>
-
-<h2>Pricing</h2>
-<p>We will publish pricing before paid usage opens. Until then, follow this blog for the details. We want pricing to be boring and predictable, so expect a simple per-token rate per model rather than a page of credits and multipliers.</p>
-
-<h2>Getting started</h2>
-<p>Point the SDK at the mainnet endpoint:</p>
-<pre><code>client = cerulyn.Client(network="mainnet")</code></pre>
-<p>The <a href="docs.html#quickstart">quickstart</a> takes about five minutes. If you only read one other page, make it <a href="docs.html#verify">Verify a result</a>. The whole point of Cerulyn is that you do not have to take our word for anything, and that page shows you how not to.</p>
-<p>The full migration notes are in the <a href="docs.html#changelog">changelog</a>. If anything breaks, write to us at hello@cerulyn.dev. We read every message.</p>`
-  },
-  {
     slug: 'x402-inference',
     title: 'Trustless inference over x402',
     category: 'Infrastructure',
