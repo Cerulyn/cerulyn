@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Telegram community
+    url: https://t.me/CerulynAi
+    about: Questions and discussion with the team and other builders.
+  - name: Security report
+    url: https://github.com/m48952407-design/cerulyn/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately.

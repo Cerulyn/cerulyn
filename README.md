@@ -31,6 +31,7 @@
 
 <p align="center">
   <a href="#overview">Overview</a> ·
+  <a href="#documentation">Docs</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#security-tiers">Security tiers</a> ·
   <a href="#verification">Verification</a> ·
@@ -57,6 +58,25 @@ Cerulyn is a research lab and a network of independent operator nodes that run A
 | ⛓️ | **Auditability** | A commitment to each job is anchored on chain. Anyone can verify the result later with just the job ID. |
 
 > **Status:** Cerulyn is in active development. The network is not live yet. The docs and the whitepaper summary are published, and every milestone is announced on [X](https://x.com/CerulynAi) and [Telegram](https://t.me/CerulynAi) before it ships.
+
+---
+
+## Documentation
+
+| | Document | What it covers |
+|---|---|---|
+| 📄 | [**Whitepaper summary**](WHITEPAPER.md) | Problem, approach, threat model and limitations |
+| 🏗️ | [Architecture](docs/ARCHITECTURE.md) | Components, job lifecycle, failure behaviour |
+| 🔏 | [Attestation](docs/ATTESTATION.md) | What every answer carries and how it is produced |
+| ✅ | [Verification](docs/VERIFICATION.md) | Verify in your backend, later by job ID, or in a contract |
+| 🔒 | [Privacy model](docs/PRIVACY.md) | Who can see what, and the honest limits |
+| ⚖️ | [Operators and staking](docs/OPERATORS.md) | Joining, bonding, rewards and slashing |
+| 🗄️ | [Model Vault](docs/MODEL_VAULT.md) | Signed, content-addressed models and pinning |
+| 🔌 | [API reference](docs/API.md) | Endpoints, objects, errors, limits, x402 |
+| 🪙 | [CER token](docs/TOKEN.md) | Launch parameters, planned uses, safety |
+| 📚 | [Glossary](docs/GLOSSARY.md) | Terms used across the docs |
+| 🧪 | [Examples](examples) | Python, TypeScript, Solidity and cURL |
+| 🗺️ | [Roadmap](ROADMAP.md) | What is done, in progress and planned |
 
 ---
 
@@ -316,30 +336,39 @@ Dates are announced when they are certain, not before.
 
 ## This repository
 
-This repository contains the source of [cerulyn.dev](https://www.cerulyn.dev). Plain HTML, CSS and JavaScript, no build step.
+This repository contains the documentation, whitepaper summary and examples for Cerulyn, together with the source of [cerulyn.dev](https://www.cerulyn.dev). The website is plain HTML, CSS and JavaScript with no build step.
 
 ```
 .
-├── index.html          Home
-├── docs.html           Documentation
-├── token.html          CER token
-├── blog.html           Blog index
-├── post.html           Blog post template
-├── chat.html           Whisper preview
-├── legal.html          Terms and privacy
-├── 404.html
-├── robots.txt
-├── sitemap.xml
+├── README.md              You are here
+├── WHITEPAPER.md          Whitepaper summary
+├── ROADMAP.md             Milestones
+├── CHANGELOG.md           Release notes
+├── SECURITY.md            Vulnerability reporting
+├── CONTRIBUTING.md        How to help
+├── CODE_OF_CONDUCT.md     Community rules
+├── LICENSE
+├── docs/                  Technical documentation
+│   ├── ARCHITECTURE.md
+│   ├── ATTESTATION.md
+│   ├── VERIFICATION.md
+│   ├── PRIVACY.md
+│   ├── OPERATORS.md
+│   ├── MODEL_VAULT.md
+│   ├── API.md
+│   ├── TOKEN.md
+│   └── GLOSSARY.md
+├── examples/              Python, TypeScript, Solidity, cURL
+├── index.html             Website: home
+├── docs.html              Website: documentation
+├── token.html             Website: CER token
+├── blog.html · post.html  Website: blog
+├── chat.html              Website: Whisper preview
+├── legal.html · 404.html
+├── robots.txt · sitemap.xml
 └── assets/
-    ├── css/
-    │   ├── style.css   Global styles and design tokens
-    │   └── pages.css   Page-specific styles
-    ├── js/
-    │   ├── layout.js   Header, footer, icons and site config (links, token)
-    │   ├── data.js     Content data (posts, models, research)
-    │   ├── home.js     Home page animations
-    │   ├── pages.js    Docs, blog and token pages
-    │   └── site.js     Shared behaviour
+    ├── css/               style.css, pages.css
+    ├── js/                layout.js (shared header, footer, config), page scripts
     ├── favicon.svg
     └── og.png
 ```
@@ -431,9 +460,13 @@ The team will never DM you first and will never ask for your seed phrase, privat
 
 CER is a community token. It is not a share, a security or a claim on Cerulyn's revenue, and holding it gives no right to profits. Nothing in this repository is investment, financial or legal advice. Token prices can move sharply and can go to zero. Cerulyn is not affiliated with Robinhood or Pons.
 
+## Contributing
+
+Issues and suggestions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Security reports go through [SECURITY.md](SECURITY.md).
+
 ## License
 
-© 2026 Cerulyn. All rights reserved.
+© 2026 Cerulyn. All rights reserved. Code in [`examples/`](examples) is MIT licensed. See [LICENSE](LICENSE).
 
 <p align="center">
   <br>
